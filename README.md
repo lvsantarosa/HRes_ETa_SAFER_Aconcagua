@@ -82,6 +82,7 @@ Clouds are masked using the Landsat `QA_PIXEL` band (dilated cloud, cloud, cloud
 | `CITATION.bib` | BibTeX entries for the article, the dataset and the code, ready to import into Zotero/Mendeley |
 | `.zenodo.json` | Metadata Zenodo reads if this repository is archived as a software release |
 | `CHANGELOG.md` | Dataset and repository version history |
+| `data/MANIFEST.csv` | Per-file inventory of the v2 rasters: dimensions, bands, scale factor, divisor, nodata, CRS, compression, v1/v2 size and sha256 |
 | `LICENSE` | MIT license |
 
 ---
@@ -188,6 +189,10 @@ Use `masked=True` (Python) or rely on the nodata value (R): `-32768` marks the a
 outside the basin. Zeros **inside** the basin are real zero ET<sub>a</sub>, not missing data.
 
 ### Raster specification (v2.0.0)
+
+Every file is inventoried in [`data/MANIFEST.csv`](data/MANIFEST.csv), which carries the
+per-file divisor, band count, nodata, CRS, compression settings, v1 and v2 sizes and a
+`sha256` for integrity checking.
 
 | Property | Value |
 | :--- | :--- |
