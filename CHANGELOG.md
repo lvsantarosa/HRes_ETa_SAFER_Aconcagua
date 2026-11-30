@@ -52,7 +52,10 @@ article change**: the values are the same, re-encoded.
   computed from the monthly series, including published ones, and is present in v1 and
   v2 alike. Prefer the daily product or the annual sums where a missing scene would
   matter. Reprocessing the monthly product is separate work.
-- Version DOI: [10.5281/zenodo.24684384](https://doi.org/10.5281/zenodo.24684384)
+- Published 2026-11-30 as 58 rasters plus `MANIFEST.csv`, 6.72 GB.
+  Version DOI: [10.5281/zenodo.24690872](https://doi.org/10.5281/zenodo.24690872).
+  The concept DOI [10.5281/zenodo.18603158](https://doi.org/10.5281/zenodo.18603158)
+  now resolves here; v1 remains published at its own DOI.
 
 ## [1.0.0] — 2026-11-11
 

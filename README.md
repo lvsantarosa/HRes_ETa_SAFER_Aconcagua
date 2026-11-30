@@ -142,11 +142,11 @@ remains available for reproducing the exact values in the article.
 | | v1 (2026-11-11) | v2 (2026-11-30) |
 | :--- | :--- | :--- |
 | Size | 37.85 GB | **6.72 GB** (5.83× smaller) |
-| Packaging | one `.zip` archive | 58 individually downloadable files |
+| Packaging | one `.zip` archive | 58 individually downloadable files + `MANIFEST.csv` |
 | Type | Float32, no scale factor | int16 Cloud-Optimized GeoTIFF |
 | Access | download everything | fetch one month or year; readable remotely |
 | Values | — | **identical to v1** |
-| DOI | [10.5281/zenodo.18603159](https://doi.org/10.5281/zenodo.18603159) | [10.5281/zenodo.24684384](https://doi.org/10.5281/zenodo.24684384) |
+| DOI | [10.5281/zenodo.18603159](https://doi.org/10.5281/zenodo.18603159) | [10.5281/zenodo.24690872](https://doi.org/10.5281/zenodo.24690872) |
 
 v2 exists to make the data practical to access: in v1, obtaining a single annual raster
 meant downloading the whole 37.85 GB archive. As Cloud-Optimized GeoTIFFs, the v2 files
