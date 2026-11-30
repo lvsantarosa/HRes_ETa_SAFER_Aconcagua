@@ -26,6 +26,17 @@ We present an automated, cloud-based framework (Google Earth Engine) to estimate
 * Automated cloud-based workflow enables high-resolution ET monitoring.
 * Spatial mapping exposes the structural decoupling between supply and demand.
 
+> [!WARNING]
+> **Known limitation of the monthly product.** In months with no Landsat scene, the
+> monthly ET<sub>a</sub> product under-reports and diverges from the daily product. In
+> June 2022 it is zero over 43% of the basin while the daily product has positive
+> ET<sub>a</sub> throughout, and the monthly-to-daily-sum ratio is 0.882 in June against
+> 1.000 in July. This affects the **published monthly figures**, not only the file format,
+> and is present in **both v1 and v2** of the dataset — the v2 conversion preserves the
+> values as they are. Prefer the daily product, or the annual sums, where the monthly
+> series would be sensitive to a missing scene. See
+> [Known limitation](#known-limitation-monthly-product) for detail.
+
 ---
 
 ## Methodology & Parameters
@@ -70,6 +81,8 @@ Clouds are masked using the Landsat `QA_PIXEL` band (dilated cloud, cloud, cloud
 | `CITATION.cff` | Machine-readable citation metadata (GitHub "Cite this repository") |
 | `CITATION.bib` | BibTeX entries for the article, the dataset and the code, ready to import into Zotero/Mendeley |
 | `.zenodo.json` | Metadata Zenodo reads if this repository is archived as a software release |
+| `CHANGELOG.md` | Dataset and repository version history |
+| `data/MANIFEST.csv` | Per-file inventory of the v2 rasters: dimensions, bands, scale factor, divisor, nodata, CRS, compression, v1/v2 size and sha256 |
 | `LICENSE` | MIT license |
 
 ---
@@ -118,6 +131,106 @@ This work comprises three citable objects. Please cite the **article**, and also
 > Santarosa, L.V., & Silva, C. O. F. (2026). *HRes_ETa_SAFER_Aconcagua: a Google Earth Engine workflow for high-resolution SAFER evapotranspiration mapping* (Version 0.1.0) [Software]. https://github.com/lvsantarosa/HRes_ETa_SAFER_Aconcagua
 
 BibTeX entries for all three are provided in [`CITATION.bib`](CITATION.bib) — download the file and use **File → Import…** in Zotero, or drag it into your library. GitHub's *Cite this repository* button (powered by [`CITATION.cff`](CITATION.cff)) also exports APA and BibTeX directly.
+
+---
+
+## Data format
+
+The dataset is published in two versions. **v2 is the one to use for new work**; v1
+remains available for reproducing the exact values in the article.
+
+| | v1 (2026-11-11) | v2 (2026-11-30) |
+| :--- | :--- | :--- |
+| Size | 37.85 GB | **6.72 GB** (5.83× smaller) |
+| Packaging | one `.zip` archive | 58 individually downloadable files + `MANIFEST.csv` |
+| Type | Float32, no scale factor | int16 Cloud-Optimized GeoTIFF |
+| Access | download everything | fetch one month or year; readable remotely |
+| Values | — | **identical to v1** |
+| DOI | [10.5281/zenodo.18603159](https://doi.org/10.5281/zenodo.18603159) | [10.5281/zenodo.24690872](https://doi.org/10.5281/zenodo.24690872) |
+
+v2 exists to make the data practical to access: in v1, obtaining a single annual raster
+meant downloading the whole 37.85 GB archive. As Cloud-Optimized GeoTIFFs, the v2 files
+can also be read directly over HTTP — a window or an overview can be pulled without
+downloading the file. **No published result changes**: the values are the same, re-encoded.
+
+The cost of that compression is that values are stored as scaled integers:
+
+> [!IMPORTANT]
+> **The scale factor is not the same for all three products, and it is not embedded in the
+> file metadata.** Values are stored as integers; divide by the factor below to get
+> millimetres. Dividing everything by 100 makes the monthly and annual products **ten
+> times smaller** than the real values.
+
+| File pattern | Stored as | **Divide by** | Gives |
+| :--- | :--- | :---: | :--- |
+| `SAFER_Daily_Stack_YYYY_MM.tif` | mm day⁻¹ × 100 | **100** | mm day⁻¹ |
+| `SAFER_Monthly_Stack_YYYY.tif` | mm month⁻¹ × 10 | **10** | mm month⁻¹ |
+| `SAFER_Annual_Sum_YYYY.tif` | mm year⁻¹ × 10 | **10** | mm year⁻¹ |
+
+### Reading the data
+
+```r
+# R
+library(terra)
+daily  <- rast("SAFER_Daily_Stack_2022_01.tif") / 100   # mm/day
+annual <- rast("SAFER_Annual_Sum_2022.tif")     / 10    # mm/year
+```
+
+```python
+# Python
+import rasterio
+with rasterio.open("SAFER_Daily_Stack_2022_01.tif") as src:
+    daily = src.read(1, masked=True) / 100              # mm/day
+with rasterio.open("SAFER_Annual_Sum_2022.tif") as src:
+    annual = src.read(1, masked=True) / 10              # mm/year
+```
+
+Use `masked=True` (Python) or rely on the nodata value (R): `-32768` marks the area
+outside the basin. Zeros **inside** the basin are real zero ET<sub>a</sub>, not missing data.
+
+### Raster specification (v2.0.0)
+
+Every file is inventoried in [`data/MANIFEST.csv`](data/MANIFEST.csv), which carries the
+per-file divisor, band count, nodata, CRS, compression settings, v1 and v2 sizes and a
+`sha256` for integrity checking.
+
+| Property | Value |
+| :--- | :--- |
+| Data type | `int16` |
+| Nodata | `-32768` |
+| CRS | EPSG:4326 |
+| Resolution | ~30 m |
+| Format | Cloud-Optimized GeoTIFF with internal overviews |
+| Compression | ZSTD level 9, `PREDICTOR=2`, 512×512 blocks |
+
+**Quantization error** is at most 0.005 mm day⁻¹ (daily) and 0.05 mm (monthly, annual).
+The product's own interpolation RMSE is 0.245 mm day⁻¹ — 5 to 49 times larger — so the
+integer encoding is not a meaningful source of error.
+
+> [!NOTE]
+> **v1 used Float32 with no scale factor.** If you are reproducing the exact values used
+> in the article, use v1 (https://doi.org/10.5281/zenodo.18603159) and apply no divisor.
+> v2 is the recommended version for new work.
+
+### Known limitation: monthly product
+
+> [!WARNING]
+> This is a **limitation of the data**, present in v1 and v2 alike. It is not introduced
+> by the v2 format change, and it affects results computed from the monthly series.
+
+In months with no Landsat scene, the monthly ET<sub>a</sub> product under-reports: the
+gap-filling leaves part of the basin at zero rather than carrying the surface term
+forward. The daily product does not share this behaviour.
+
+| Month (2022) | Basin at zero, monthly | Monthly ÷ sum of daily |
+| :--- | ---: | ---: |
+| June (no scene) | 43% | 0.882 |
+| July (scene available) | — | 1.000 |
+
+**What to do.** For analyses sensitive to a missing scene, use the daily product, or the
+annual sums, rather than the monthly series. The v2 conversion preserves the values
+exactly as they were — reprocessing the monthly product is separate work and is not
+part of this release.
 
 ---
 
