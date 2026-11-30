@@ -70,6 +70,7 @@ Clouds are masked using the Landsat `QA_PIXEL` band (dilated cloud, cloud, cloud
 | `CITATION.cff` | Machine-readable citation metadata (GitHub "Cite this repository") |
 | `CITATION.bib` | BibTeX entries for the article, the dataset and the code, ready to import into Zotero/Mendeley |
 | `.zenodo.json` | Metadata Zenodo reads if this repository is archived as a software release |
+| `CHANGELOG.md` | Dataset and repository version history |
 | `LICENSE` | MIT license |
 
 ---
@@ -118,6 +119,71 @@ This work comprises three citable objects. Please cite the **article**, and also
 > Santarosa, L.V., & Silva, C. O. F. (2026). *HRes_ETa_SAFER_Aconcagua: a Google Earth Engine workflow for high-resolution SAFER evapotranspiration mapping* (Version 0.1.0) [Software]. https://github.com/lvsantarosa/HRes_ETa_SAFER_Aconcagua
 
 BibTeX entries for all three are provided in [`CITATION.bib`](CITATION.bib) — download the file and use **File → Import…** in Zotero, or drag it into your library. GitHub's *Cite this repository* button (powered by [`CITATION.cff`](CITATION.cff)) also exports APA and BibTeX directly.
+
+---
+
+## Data format
+
+> [!IMPORTANT]
+> **The scale factor is not the same for all three products, and it is not embedded in the
+> file metadata.** Values are stored as integers; divide by the factor below to get
+> millimetres. Dividing everything by 100 makes the monthly and annual products **ten
+> times smaller** than the real values.
+
+| File pattern | Stored as | **Divide by** | Gives |
+| :--- | :--- | :---: | :--- |
+| `SAFER_Daily_Stack_YYYY_MM.tif` | mm day⁻¹ × 100 | **100** | mm day⁻¹ |
+| `SAFER_Monthly_Stack_YYYY.tif` | mm month⁻¹ × 10 | **10** | mm month⁻¹ |
+| `SAFER_Annual_Sum_YYYY.tif` | mm year⁻¹ × 10 | **10** | mm year⁻¹ |
+
+### Reading the data
+
+```r
+# R
+library(terra)
+daily  <- rast("SAFER_Daily_Stack_2022_01.tif") / 100   # mm/day
+annual <- rast("SAFER_Annual_Sum_2022.tif")     / 10    # mm/year
+```
+
+```python
+# Python
+import rasterio
+with rasterio.open("SAFER_Daily_Stack_2022_01.tif") as src:
+    daily = src.read(1, masked=True) / 100              # mm/day
+with rasterio.open("SAFER_Annual_Sum_2022.tif") as src:
+    annual = src.read(1, masked=True) / 10              # mm/year
+```
+
+Use `masked=True` (Python) or rely on the nodata value (R): `-32768` marks the area
+outside the basin. Zeros **inside** the basin are real zero ET<sub>a</sub>, not missing data.
+
+### Raster specification (v2.0.0)
+
+| Property | Value |
+| :--- | :--- |
+| Data type | `int16` |
+| Nodata | `-32768` |
+| CRS | EPSG:4326 |
+| Resolution | ~30 m |
+| Format | Cloud-Optimized GeoTIFF with internal overviews |
+| Compression | ZSTD level 9, `PREDICTOR=2`, 512×512 blocks |
+
+**Quantization error** is at most 0.005 mm day⁻¹ (daily) and 0.05 mm (monthly, annual).
+The product's own interpolation RMSE is 0.245 mm day⁻¹ — 5 to 49 times larger — so the
+integer encoding is not a meaningful source of error.
+
+> [!NOTE]
+> **v1 used Float32 with no scale factor.** If you are reproducing the exact values used
+> in the article, use v1 (https://doi.org/10.5281/zenodo.18603159) and apply no divisor.
+> v2 is the recommended version for new work.
+
+### Known limitation (inherited from v1)
+
+The monthly product diverges from the daily product in months with no Landsat scene. In
+June 2022 the monthly product is zero over 43% of the basin while the daily product has
+positive ET<sub>a</sub> throughout; the monthly-to-daily-sum ratio is 0.882 in June against
+1.000 in July. The v2 conversion preserves the values as they are — reprocessing the
+monthly product is separate work.
 
 ---
 
