@@ -9,8 +9,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [2.0.0] — 2026-11-30
 
-Format change to the archived rasters. **No results, figures or numbers published in
-the article change**: the values are the same, re-encoded.
+Re-encoded to make the data practical to access. In v1, obtaining a single annual
+raster meant downloading one 37.85 GB archive; v2 is 6.72 GB split into 58
+individually downloadable Cloud-Optimized GeoTIFFs, which can also be read remotely
+over HTTP without downloading them. **No results, figures or numbers published in the
+article change**: the values are the same, re-encoded.
 
 ### Changed
 

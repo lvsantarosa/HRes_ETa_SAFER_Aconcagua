@@ -135,6 +135,25 @@ BibTeX entries for all three are provided in [`CITATION.bib`](CITATION.bib) — 
 
 ## Data format
 
+The dataset is published in two versions. **v2 is the one to use for new work**; v1
+remains available for reproducing the exact values in the article.
+
+| | v1 (2026-11-11) | v2 (2026-11-30) |
+| :--- | :--- | :--- |
+| Size | 37.85 GB | **6.72 GB** (5.83× smaller) |
+| Packaging | one `.zip` archive | 58 individually downloadable files |
+| Type | Float32, no scale factor | int16 Cloud-Optimized GeoTIFF |
+| Access | download everything | fetch one month or year; readable remotely |
+| Values | — | **identical to v1** |
+| DOI | [10.5281/zenodo.18603159](https://doi.org/10.5281/zenodo.18603159) | [10.5281/zenodo.24684384](https://doi.org/10.5281/zenodo.24684384) |
+
+v2 exists to make the data practical to access: in v1, obtaining a single annual raster
+meant downloading the whole 37.85 GB archive. As Cloud-Optimized GeoTIFFs, the v2 files
+can also be read directly over HTTP — a window or an overview can be pulled without
+downloading the file. **No published result changes**: the values are the same, re-encoded.
+
+The cost of that compression is that values are stored as scaled integers:
+
 > [!IMPORTANT]
 > **The scale factor is not the same for all three products, and it is not embedded in the
 > file metadata.** Values are stored as integers; divide by the factor below to get
