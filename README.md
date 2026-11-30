@@ -26,6 +26,17 @@ We present an automated, cloud-based framework (Google Earth Engine) to estimate
 * Automated cloud-based workflow enables high-resolution ET monitoring.
 * Spatial mapping exposes the structural decoupling between supply and demand.
 
+> [!WARNING]
+> **Known limitation of the monthly product.** In months with no Landsat scene, the
+> monthly ET<sub>a</sub> product under-reports and diverges from the daily product. In
+> June 2022 it is zero over 43% of the basin while the daily product has positive
+> ET<sub>a</sub> throughout, and the monthly-to-daily-sum ratio is 0.882 in June against
+> 1.000 in July. This affects the **published monthly figures**, not only the file format,
+> and is present in **both v1 and v2** of the dataset — the v2 conversion preserves the
+> values as they are. Prefer the daily product, or the annual sums, where the monthly
+> series would be sensitive to a missing scene. See
+> [Known limitation](#known-limitation-monthly-product) for detail.
+
 ---
 
 ## Methodology & Parameters
@@ -177,13 +188,25 @@ integer encoding is not a meaningful source of error.
 > in the article, use v1 (https://doi.org/10.5281/zenodo.18603159) and apply no divisor.
 > v2 is the recommended version for new work.
 
-### Known limitation (inherited from v1)
+### Known limitation: monthly product
 
-The monthly product diverges from the daily product in months with no Landsat scene. In
-June 2022 the monthly product is zero over 43% of the basin while the daily product has
-positive ET<sub>a</sub> throughout; the monthly-to-daily-sum ratio is 0.882 in June against
-1.000 in July. The v2 conversion preserves the values as they are — reprocessing the
-monthly product is separate work.
+> [!WARNING]
+> This is a **limitation of the data**, present in v1 and v2 alike. It is not introduced
+> by the v2 format change, and it affects results computed from the monthly series.
+
+In months with no Landsat scene, the monthly ET<sub>a</sub> product under-reports: the
+gap-filling leaves part of the basin at zero rather than carrying the surface term
+forward. The daily product does not share this behaviour.
+
+| Month (2022) | Basin at zero, monthly | Monthly ÷ sum of daily |
+| :--- | ---: | ---: |
+| June (no scene) | 43% | 0.882 |
+| July (scene available) | — | 1.000 |
+
+**What to do.** For analyses sensitive to a missing scene, use the daily product, or the
+annual sums, rather than the monthly series. The v2 conversion preserves the values
+exactly as they were — reprocessing the monthly product is separate work and is not
+part of this release.
 
 ---
 

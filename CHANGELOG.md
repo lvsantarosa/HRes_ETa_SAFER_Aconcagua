@@ -42,11 +42,13 @@ the article change**: the values are the same, re-encoded.
 
 - Quantization error is at most 0.005 mm day⁻¹ (daily) and 0.05 mm (monthly, annual),
   against the product's own interpolation RMSE of 0.245 mm day⁻¹ — 5 to 49 times larger.
-- **Known limitation, inherited from v1 and not corrected here.** The monthly product
-  diverges from the daily product in months with no Landsat scene (June 2022: monthly is
-  zero over 43% of the basin while daily is positive throughout; monthly-to-daily-sum
-  ratio 0.882 in June against 1.000 in July). Reprocessing the monthly product is
-  separate work.
+- **Known limitation, inherited from v1 and not corrected here.** In months with no
+  Landsat scene the monthly product under-reports and diverges from the daily product
+  (June 2022: monthly is zero over 43% of the basin while daily is positive throughout;
+  monthly-to-daily-sum ratio 0.882 in June against 1.000 in July). This affects results
+  computed from the monthly series, including published ones, and is present in v1 and
+  v2 alike. Prefer the daily product or the annual sums where a missing scene would
+  matter. Reprocessing the monthly product is separate work.
 - Version DOI: [10.5281/zenodo.24684384](https://doi.org/10.5281/zenodo.24684384)
 
 ## [1.0.0] — 2026-11-11
