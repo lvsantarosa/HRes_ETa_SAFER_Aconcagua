@@ -20,8 +20,8 @@ repository-code: "https://github.com/lvsantarosa/HRes_ETa_SAFER_Aconcagua"
 version: 0.1.0
 date-released: "2026-11-11"
 authors:
-  - given-names: Lucas
-    family-names: Vituri Santarosa
+  - given-names: Lucas Vituri
+    family-names: Santarosa
     email: lucas.vituri@pucv.cl
     affiliation: "Escuela de Agronomía, Facultad de Ciencias Agronómicas y de los Alimentos, Pontificia Universidad Católica de Valparaíso, Quillota, Chile"
     orcid: "https://orcid.org/0000-0001-7180-7715"
@@ -59,8 +59,8 @@ references:
   - type: data
     title: "High-resolution actual evapotranspiration dataset for the Aconcagua River Basin, Chile (SAFER / Landsat / ERA5-Land, 2014-2024)"
     authors:
-      - given-names: Lucas
-        family-names: Vituri Santarosa
+      - given-names: Lucas Vituri
+        family-names: Santarosa
         orcid: "https://orcid.org/0000-0001-7180-7715"
       - given-names: Cesar
         name-particle: de Oliveira Ferreira
@@ -75,8 +75,8 @@ preferred-citation:
   type: article
   title: "Assessment of structural water stress in semi-arid agricultural basins using high-resolution evapotranspiration mapping"
   authors:
-    - given-names: Lucas
-      family-names: Vituri Santarosa
+    - given-names: Lucas Vituri
+      family-names: Santarosa
       affiliation: "Escuela de Agronomía, Facultad de Ciencias Agronómicas y de los Alimentos, Pontificia Universidad Católica de Valparaíso, Quillota, Chile"
       orcid: "https://orcid.org/0000-0001-7180-7715"
     - given-names: Cesar
